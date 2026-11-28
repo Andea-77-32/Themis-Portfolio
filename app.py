@@ -138,5 +138,5 @@ traded back to target at the end of every quarter. Weights drift with prices in 
 We also tested a 200-day trend filter (switch on the toggle to see it): with quarterly checks it
 lowered both return and Sharpe ratio, so the prospectus base case does not use it.
 
-Source code and run instructions: [GITHUB URL]. Prospectus and Colab notebook: see the repository.
+Source code and run instructions: https://github.com/Andea-77-32/themis-portfolio. Prospectus and Colab notebook: see the repository.
 """)
