@@ -2,7 +2,7 @@
 
 Interactive companion to our 2270 Financial Modeling prospectus (Nova SBE, Group U): a growth portfolio for a student investor with a ~40-year horizon.
 
-**Live app:** [STREAMLIT URL]
+**Live app:** https://themis-portfolio-czep8vvpmyxchj2zvv9kdw.streamlit.app/
 
 The app backtests a fixed-weight portfolio (55% developed equity URTH, 20% emerging equity IEMG,
 10% US Treasuries GOVT, 10% gold IAU, 5% Bitcoin BTC-USD), rebalanced back to target at the end of
