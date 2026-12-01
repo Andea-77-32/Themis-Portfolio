@@ -87,7 +87,7 @@ d_sharpe = P["Sharpe ratio"] - perf.loc["Sharpe ratio", bench_label]
 d_dd = P["Max drawdown"] - perf.loc["Max drawdown", bench_label]
 st.markdown(f"With these settings the portfolio's Sharpe ratio is **{d_sharpe:+.2f}** "
             f"{'above' if d_sharpe >= 0 else 'below'} the benchmark's, and its worst loss is "
-            f"**{abs(d_dd):.1%} {'smaller' if d_dd >= 0 else 'larger'}**.")
+            f"**{abs(d_dd) * 100:.1f} percentage points {'smaller' if d_dd >= 0 else 'larger'}**.")
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Annualised return", f"{P['Annualised avg. return']:.2%}",
@@ -101,9 +101,15 @@ c4.metric("Max drawdown", f"{P['Max drawdown']:.1%}",
           help="Worst loss from a previous peak, daily values.")
 
 st.subheader("Growth of 1 USD")
-g = S.growth_of_one(daily)
+# the base-case line is only shown when the settings differ from it (otherwise it hides "Your settings")
+is_base = (freq == "Q" and not use_filter and etf_bps == 10 and btc_bps == 25
+           and w_in == {"URTH": 55, "IEMG": 20, "GOVT": 10, "IAU": 10, "BTC-USD": 5, "BNDX": 0})
+cols = ["Your settings", bench_label] + ([] if is_base else ["Prospectus base case"])
+g = S.growth_of_one(daily[cols])
 g = pd.concat([pd.DataFrame(1.0, index=[strat_w.index[0]], columns=g.columns), g])
-st.line_chart(g, color=[NAVY, BURGUNDY, NAVY_LIGHT])
+st.line_chart(g, color=[NAVY, BURGUNDY, NAVY_LIGHT][:len(cols)])
+if is_base:
+    st.caption("Your settings are the prospectus base case.")
 
 left, right = st.columns(2)
 with left:
@@ -121,7 +127,7 @@ with left:
 with right:
     st.subheader("Drawdown")
     dd = pd.DataFrame({c: S.max_drawdown(daily[c])[1] for c in ["Your settings", bench_label]})
-    st.area_chart(dd, color=[NAVY, BURGUNDY])
+    st.line_chart(dd, color=[NAVY, BURGUNDY])
     st.caption(f"Client loss limit: -{S.LOSS_LIMIT:.0%}. Worst loss with these settings: {P['Max drawdown']:.1%}.")
     if use_filter and freq != "N":
         st.subheader("Share held in T-bills")
@@ -140,3 +146,4 @@ lowered both return and Sharpe ratio, so the prospectus base case does not use i
 
 Source code and run instructions: https://github.com/Andea-77-32/themis-portfolio. Prospectus and Colab notebook: see the repository.
 """)
+
