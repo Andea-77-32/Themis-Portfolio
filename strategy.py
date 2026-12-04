@@ -18,7 +18,8 @@ import statsmodels.api as sm
 # ----------------------------------------------------------------------------
 # Base-case configuration (quote these verbatim in the prospectus data box)
 # ----------------------------------------------------------------------------
-DOWNLOAD_START = "2014-09-17"   # first day of Bitcoin data on Yahoo Finance
+DOWNLOAD_START = "2013-11-01"   # ETF history for the 200-day average of the filter variant;
+                                # Bitcoin data on Yahoo Finance starts on 17 Sep 2014
 BACKTEST_START = "2014-09-30"   # portfolio is formed at the close of this day (end of Q3 2014)
 END = "2026-09-30"              # last day of the sample (end of Q3 2026): 12 full years, 48 quarters
 
@@ -83,13 +84,17 @@ def download_prices(tickers=None, start=DOWNLOAD_START, end=END):
 
     Returns a DataFrame on the US trading calendar (days on which the ETFs
     trade). Bitcoin, which trades every day, is sampled on those same dates.
+    A fund that does not exist yet is NaN until its first price; the other
+    funds keep their earlier history.
     """
     tickers = tickers or ALL_TICKERS
     px = _yf_download(tickers, start, end)
     px.index = pd.to_datetime(px.index).tz_localize(None).normalize()
     etfs = [t for t in tickers if t != "BTC-USD"]
-    # keep only days on which the US ETFs traded (drops weekends and US holidays)
-    px = px.loc[px[etfs].notna().all(axis=1)]
+    # keep the US trading days (drops weekends and US holidays); a fund that does not
+    # exist yet is NaN until its first price, other funds keep their history
+    if etfs:
+        px = px.loc[px[etfs].notna().any(axis=1)]
     return px
 
 
